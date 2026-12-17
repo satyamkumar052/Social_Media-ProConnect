@@ -1,0 +1,109 @@
+.panel {
+  display: grid;
+  grid-template-columns: minmax(15rem, 34%) minmax(0, 1fr);
+  height: clamp(28rem, calc(100dvh - 140px), 58rem);
+  background: white;
+  border: 1px solid var(--color-border);
+  border-radius: 1.25rem;
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+  font-size: 0.94rem;
+}
+
+.panel button {
+  color: var(--color-primary);
+  background: transparent;
+  border: none;
+  font-weight: 700;
+  padding: 0.6rem;
+}
+
+.panel button:disabled { opacity: 0.6; cursor: not-allowed; }
+.panel :focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+.inbox, .thread { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.inbox { border-right: 1px solid var(--color-border); padding: 1.2rem 0.75rem; }
+.inbox h1 { font-size: 1.5rem; letter-spacing: -0.04em; margin-inline: 0.6rem; }
+.inbox input, .compose textarea {
+  border: 1px solid var(--color-border);
+  background: #f8f8fc;
+  color: inherit;
+  border-radius: 0.85rem;
+  font-size: 1rem;
+  padding: 0.7rem;
+  min-width: 0;
+}
+
+.inbox input { margin: 1rem 0.3rem; }
+.contacts, .history { overflow-y: auto; overscroll-behavior: contain; }
+.contacts > a, .thread header { display: flex; gap: 0.7rem; align-items: center; }
+.contacts > a { padding: 0.85rem 0.6rem; border-radius: 0.9rem; }
+.contacts > a:hover { background: #f7f7fc; }
+.contacts > a[aria-current] { background: #edf0ff; color: var(--color-primary); }
+.contacts div, .thread header a { min-width: 0; }
+.panel strong, .panel span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.panel span { color: var(--color-text-muted); font-size: 0.84rem; }
+.pagination { display: flex; justify-content: center; }
+.empty {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  padding: 1.5rem;
+  background: #fbfaff;
+}
+
+.empty svg, .empty em, .contacts p a { color: var(--color-primary); }
+.empty h2 { font-size: 1.8rem; letter-spacing: -0.04em; margin-top: 0.7rem; }
+.empty em { font: italic 1.3em "Times New Roman", serif; }
+.empty p { max-width: 18rem; color: var(--color-text-muted); }
+.contacts p, .thread > p, .history > p { padding: 1rem; text-align: center; overflow-wrap: anywhere; }
+.panel [role="alert"] { color: #a51d31; font-size: 0.88rem; }
+.thread header { border-bottom: 1px solid var(--color-border); padding: 1rem 1.25rem; }
+.back { display: none; }
+.history {
+  flex: 1;
+  min-height: 0;
+  background: #faf9ff;
+  padding: 1rem;
+  overflow-anchor: none;
+}
+.history button { display: block; margin: 0 auto; }
+.history > div { width: fit-content; max-width: 82%; margin-bottom: 1rem; }
+.history div p {
+  border-radius: 1rem 1rem 1rem 0.25rem;
+  background: white;
+  border: 1px solid var(--color-border);
+  padding: 0.65rem 1rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.history time { font-size: 0.72rem; color: var(--color-text-muted); }
+.sent { margin-left: auto; }
+.history .sent p { background: var(--color-primary); color: white; border: none; border-radius: 1rem 1rem 0.25rem; }
+.sent time { display: block; text-align: right; margin-top: 0.25rem; }
+
+.compose {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.compose textarea { flex: 1; resize: none; line-height: 1.35; }
+.compose button { background: var(--color-primary); color: white; border-radius: 2rem; padding: 0.9rem 1.3rem; }
+.compose button:focus-visible { outline: 2px solid white; outline-offset: -4px; }
+@media (max-width: 53rem) {
+  .panel { grid-template-columns: 1fr; }
+  .panel[data-open="true"] .inbox, .empty { display: none; }
+  .back { display: block; font-size: 1.5rem; padding: 0.25rem; }
+  .compose, .thread header { padding: 0.75rem; }
+}
+@media (max-width: 44rem) {
+  .panel { height: max(20rem, calc(100dvh - 10.5rem - env(safe-area-inset-bottom))); }
+}

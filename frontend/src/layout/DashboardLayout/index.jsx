@@ -9,6 +9,7 @@ import styles from "./index.module.css";
 const links = [
   { href: "/dashboard", label: "Home", path: "M3 10 12 2l9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z" },
   { href: "/discover", label: "Discover", path: "M17.5 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Zm-2 5.5 6 6" },
+  { href: "/messages", label: "Messages", path: "M5 4h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H9l-6 3v-4a3 3 0 0 1-1-2V7a3 3 0 0 1 3-3Zm2 6h10M7 14h6" },
   { href: "/my_connections", label: "My Connections", path: "M12 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM1 21a7 6 0 0 1 14 0M16 4a4 4 0 0 1 0 8m1 3a6 6 0 0 1 6 6" },
 ];
 
@@ -27,7 +28,7 @@ export default function DashboardLayout({ children }) {
 
   return (
     <div className={styles.shell}>
-      <div className={styles.layout}>
+      <div className={`${styles.layout} ${router.pathname === "/messages" ? styles.messaging : ""}`}>
         <nav className={styles.sidebar} aria-label="Main">
           {links.map(({ href, label, path }) => (
             <Link key={href} href={href} aria-current={router.pathname === href ? "page" : undefined}>
@@ -39,7 +40,7 @@ export default function DashboardLayout({ children }) {
 
         <main className={styles.feed}>{children}</main>
 
-        <aside className={styles.profiles}>
+        {router.pathname !== "/messages" && <aside className={styles.profiles}>
           <h2>Top profiles</h2>
           {all_profiles_fetched && all_users.slice(0, 5).map(({ _id, userId }) =>
             userId?.username && (
@@ -53,7 +54,7 @@ export default function DashboardLayout({ children }) {
             )
           )}
           <Link href="/discover" className={styles.more}>View all profiles <span aria-hidden="true">&rarr;</span></Link>
-        </aside>
+        </aside>}
       </div>
     </div>
   );
