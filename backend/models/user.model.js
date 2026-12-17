@@ -43,6 +43,8 @@ const UserSchema = new mongoose.Schema({
 });
 
 
+UserSchema.index({ token: 1 });
+
 const User = mongoose.model("User", UserSchema);
 
 export default User;

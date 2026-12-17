@@ -7,12 +7,14 @@ import dotenv from "dotenv";
 import mongoose from "mongoose";
 import UserRouter from "./routes/user.routes.js";
 import PostRouter from "./routes/posts.routes.js";
+import MessageRouter from "./routes/messages.routes.js";
 dotenv.config();
 
 
 // middleware
 app.use(cors());
 app.use(express.json());
+app.use("/messages", MessageRouter);
 app.use(express.static("uploads"));
 
 

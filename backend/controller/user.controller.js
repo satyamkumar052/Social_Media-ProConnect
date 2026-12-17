@@ -414,7 +414,14 @@ export const whatAreMyConnections = async (req, res) => {
 
 export const acceptConnectionRequest = async (req, res) => {
 
-    const { token, requestId, action_type } = req.body;
+    const { token, requestId, action_type } = req.body ?? {};
+    if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) {
+        return res.status(401).json({ message: "Sign in required" });
+    }
+    if (typeof requestId !== "string" || !/^[a-f0-9]{24}$/.test(requestId) ||
+        !["accept", "reject"].includes(action_type)) {
+        return res.status(400).json({ message: "Invalid connection request" });
+    }
 
     try {
 
@@ -424,19 +431,14 @@ export const acceptConnectionRequest = async (req, res) => {
             return res.status(404).json({ message: "User not found" });
         }
 
-        const connection = await ConnectionRequest.findOne({ _id: requestId });
+        const connection = await ConnectionRequest.findOneAndUpdate(
+            { _id: requestId, connectionId: user._id, status_accepted: null },
+            { $set: { status_accepted: action_type === "accept" } }
+        );
 
         if (!connection) {
             return res.status(404).json({ message: "Connection not found" });
         }
-
-        if (action_type === "accept") {
-            connection.status_accepted = true;
-        } else {
-            connection.status_accepted = false;
-        }
-
-        await connection.save();
 
         res.json({message:"Request Updated"});
 
