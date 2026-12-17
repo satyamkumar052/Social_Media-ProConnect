@@ -2,6 +2,9 @@
 
 A full-stack social media application built from scratch, enabling users to create profiles, connect with other professionals, share posts with images, and engage through comments. ProConnect demonstrates modern web development practices with a secure backend and responsive frontend.
 
+## 🌐 Live Demo
+
+**Check out the deployed application:** [ProConnect - Live Demo](https://proconnect-topaz.vercel.app/)
 
 ---
 
@@ -209,9 +212,3 @@ npm run dev
 | PUT    | `/api/connections/accept/:id` | Accept connection       |
 | PUT    | `/api/connections/reject/:id` | Reject connection       |
 | GET    | `/api/connections`            | Get user connections    |
-
----
-
-## 🌐 Live Demo
-
-**Check out the deployed application:** [ProConnect - Live Demo](https://proconnect-topaz.vercel.app/)
