@@ -1,50 +1,66 @@
+import Head from "next/head";
+import Image from "next/image";
+import Link from "next/link";
+import { useSelector } from "react-redux";
+import Navbar from "@/Components/Navbar";
+import ProConnectLogo from "@/Components/ProConnectLogo";
 import styles from "@/styles/Home.module.css";
-import { useRouter } from "next/router";
-import { Poppins } from "next/font/google";
-import UserLayout from "@/layout/UserLayout";
 
+function Arrow() {
+  return (
+    <svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none">
+      <path d="M2 12h19M13 4l8 8-8 8" stroke="currentColor" strokeWidth="2.4" />
+    </svg>
+  );
+}
 
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
+function LandingHeader() {
+  return (
+    <header className={styles.header}>
+      <div className={styles.bar}>
+        <ProConnectLogo />
+        <Link href="/login" className={styles.joinLink}>
+          Join ProConnect <Arrow />
+        </Link>
+      </div>
+    </header>
+  );
+}
 
 export default function Home() {
-
-    
-    const router = useRouter();
-    
+  const signedIn = useSelector(({ auth }) => auth.profileFetched || auth.LoggedIn);
 
   return (
-    <UserLayout>
-      
-      <div className={`${styles.container} ${poppins.className}`}>
+    <div className={styles.page}>
+      <Head>
+        <title>ProConnect | Real friends. Real stories.</title>
+        <meta name="description" content="Connect with friends on ProConnect and share the everyday moments you'd tell your friends about." />
+      </Head>
 
-        <div className={styles.maincontainer}>
+      {signedIn ? <Navbar /> : <LandingHeader />}
 
-          <div className={styles.mainContainer_left}>
-            
-            <p>Connect with friends without Exaggeration</p>
-
-            <p>A True Social Media platform, with stories no blufs!</p>
-
-            <div className={styles.buttonJoin} onClick={() =>{
-                router.push("/login")
-            }}>
-                Join Now
-            </div>
-
+      <main className={styles.hero}>
+        <div className={styles.content}>
+          <div className={styles.copy}>
+            <h1>
+              Real friends. <em>Real stories.</em>
+            </h1>
+            <p>Share the everyday moments you&apos;d tell your friends about.</p>
+            <Link href={signedIn ? "/dashboard" : "/login"} className={styles.button}>
+              {signedIn ? "Go to feed" : "Join now"} <Arrow />
+            </Link>
           </div>
-
-          <div className={styles.mainContainer_right}>
-            <img src="images/connections.jpg" alt="connection" />
-          </div>
-
+          <Image
+            className={styles.friends}
+            src="/images/landing-friends.webp"
+            width={1254}
+            height={1254}
+            alt="Three friends laughing together"
+            preload
+            unoptimized
+          />
         </div>
-
-      </div>
-
-    </UserLayout>
+      </main>
+    </div>
   );
 }

@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
+import { useRouter } from "next/router";
 import { BASE_URL } from "@/config";
 import styles from "./styles.module.css";
 
 export default function BackendWakeUpBanner() {
+  const { pathname } = useRouter();
   const [isWakingUp, setIsWakingUp] = useState(false);
 
   useEffect(() => {
@@ -34,7 +36,8 @@ export default function BackendWakeUpBanner() {
     return () => clearInterval(interval);
   }, []);
 
-  if (!isWakingUp) return null;
+  // Warm up the API silently on the static landing page.
+  if (!isWakingUp || pathname === "/") return null;
 
   return (
     <div className={styles.banner} role="status" aria-live="polite">

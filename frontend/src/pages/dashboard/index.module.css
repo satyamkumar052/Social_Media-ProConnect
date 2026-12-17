@@ -1,134 +1,88 @@
-.scrollComponent {
-    display: flex;
-    justify-content: center;
-    flex-direction: column;
-    align-items: center;
-    padding-bottom: 3rem;
-    background: var(--color-bg);
-    min-height: calc(100svh - 64px);
-}
-
 .wrapper {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.6rem;
+}
+
+.postsContainer h1 {
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1.4rem;
-    width: 100%;
+    align-items: baseline;
+    gap: 0.25em;
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    margin-bottom: 1rem;
 }
 
-/* ── Create Post ────────────────────────────────────────── */
-.createPostContainer {
-    display: flex;
-    width: min(70%, 760px);
-    padding: 1rem 1.2rem;
-    margin-top: 1.5rem;
-    gap: 1.2rem;
-    background: var(--color-surface);
-    border-radius: var(--radius-lg);
-    align-items: center;
-    position: relative;
-    box-shadow: var(--shadow-sm);
-    border: 1px solid var(--color-border);
-    transition: box-shadow var(--transition);
-}
-
-.createPostContainer:focus-within {
-    box-shadow: var(--shadow-md);
-    border-color: var(--color-primary-light);
-}
-
-.userProfile {
-    border-radius: 50%;
-    height: 44px;
-    width: 44px;
-    object-fit: cover;
-    flex-shrink: 0;
-    border: 2px solid var(--color-border);
-}
-
-.textContent {
+.postsContainer h1::after {
+    content: "";
     flex: 1;
-    border: 1.5px solid var(--color-border);
-    border-radius: var(--radius-md);
-    padding: 0.75rem 1.1rem;
-    outline: none;
-    resize: none;
+    margin-left: 0.55rem;
+    align-self: center;
+    height: 1px;
+    background: #d8d6e4;
+}
+
+.postsContainer em {
+    color: var(--color-primary);
+    font: italic 1.35em/1 "Times New Roman", Times, serif;
+}
+
+.notice {
+    padding: 2rem 1rem;
+    text-align: center;
     font-size: 0.95rem;
+    color: #52576d;
+}
+
+.notice strong {
+    display: block;
     color: var(--color-text);
-    background: var(--color-bg);
-    transition: border-color var(--transition), box-shadow var(--transition);
-    min-height: 80px;
-    font-family: inherit;
-    line-height: 1.5;
+    font-size: 1.15rem;
+    margin-bottom: 0.35rem;
 }
 
-.textContent:focus {
-    border-color: var(--color-primary);
-    background: white;
-    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+.notice a, .notice button {
+    background: none;
+    border: none;
+    font-size: inherit;
+    color: var(--color-primary);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
 }
 
-.textContent::placeholder {
-    color: var(--color-text-subtle);
+.singleCard_profileContainer > div {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
-.uploadButton {
-    position: absolute;
-    right: 1rem;
-    bottom: -2.8rem;
-    color: white;
-    background: linear-gradient(135deg, var(--color-info) 0%, var(--color-primary) 100%);
-    border-radius: var(--radius-sm);
-    padding: 0.55rem 1.3rem;
-    cursor: pointer;
-    font-size: 0.88rem;
-    font-weight: 600;
-    box-shadow: 0 2px 10px rgba(59, 130, 246, 0.3);
-    transition: transform var(--transition), box-shadow var(--transition);
-    user-select: none;
-}
-
-.uploadButton:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 16px rgba(59, 130, 246, 0.4);
-}
-
-.Fab {
-    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
-    border-radius: 50%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+.deleteButton {
+    display: grid;
+    place-items: center;
+    flex: none;
     width: 40px;
     height: 40px;
-    cursor: pointer;
-    transition: transform var(--transition), box-shadow var(--transition);
-    box-shadow: 0 2px 10px rgba(124, 58, 237, 0.3);
-    flex-shrink: 0;
+    margin: -0.45rem;
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+    color: #b52a3d;
 }
 
-.Fab:hover {
-    transform: scale(1.08);
-    box-shadow: 0 4px 16px rgba(124, 58, 237, 0.45);
-}
+.deleteButton:enabled:hover { background: #fff0f2; }
+.deleteButton:disabled { opacity: 0.5; cursor: wait; }
+.deleteError { color: #a51d31; font-size: 0.9rem; }
 
-.Fab > svg {
-    width: 20px;
-    height: 20px;
-    color: white;
-}
-
-/* ── Posts ──────────────────────────────────────────────── */
-.postsContainer {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0;
+.postBody {
+    padding-block: 0.85rem;
+    white-space: pre-wrap;
 }
 
 .singleCard {
-    width: min(70%, 760px);
+    width: 100%;
     border-radius: var(--radius-md);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
@@ -260,6 +214,7 @@
 }
 
 .postCommentContainer > input {
+    min-width: 0;
     flex: 1;
     padding: 0.75rem 1.1rem;
     border: 1.5px solid var(--color-border);
@@ -278,7 +233,7 @@
 
 .postCommentConatiner_commentBtn {
     padding: 0.72rem 1.3rem;
-    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
+    background: var(--color-primary);
     border-radius: var(--radius-full);
     color: white;
     cursor: pointer;
@@ -296,11 +251,6 @@
 }
 
 @media screen and (max-width: 768px) {
-    .createPostContainer,
-    .singleCard {
-        width: 95%;
-    }
-
     .allCommentContainer {
         width: 92vw;
         min-width: unset;

@@ -1,42 +1,26 @@
 import { getAboutUser, getAllUsers } from '@/config/redux/action/authAction';
-import { createPost, deletePost, getAllComments, getAllPosts, incrementLike, postComment } from '@/config/redux/action/postAction';
+import { deletePost, getAllComments, getAllPosts, incrementLike, postComment } from '@/config/redux/action/postAction';
 import DashboardLayout from '@/layout/DashboardLayout';
 import UserLayout from '@/layout/UserLayout';
-import { useRouter } from 'next/router';
-import React, { useEffect, useEffectEvent, useState } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import PostComposer from '@/Components/PostComposer';
+import Avatar from '@/Components/Avatar';
+import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux'; 
 import styles from "./index.module.css";
 import { BASE_URL } from '@/config';
 import { resetPostId } from '@/config/redux/reducer/postReducer';
 
 
-function dashboard() {
-
-    const router = useRouter(); 
-
+function Dashboard() {
     const authState = useSelector((state) => state.auth);
     const postState = useSelector((state) => state.posts);
 
     const dispatch = useDispatch();
 
-    const [postContent, setPostContent] = useState("");
-    const [fileContent, setFileContent] = useState(null);
-
     const [commentText, setCommentText] = useState("");
     const [likingPostId, setLikingPostId] = useState(null);
-
-    const handleUpload = async () => {
-        if(postContent.trim().length === 0) {
-            return;
-        }
-        await dispatch(createPost({file:fileContent, body:postContent}));
-        setTimeout(()=> {
-            setPostContent("");
-            setFileContent(null);
-        }, 500)
-        dispatch(getAllPosts());
-    }
-
 
     useEffect(() => {
         if(authState.isTokenThere) {
@@ -44,67 +28,80 @@ function dashboard() {
             dispatch(getAboutUser({token : localStorage.getItem("token")}));
         }
         
+    }, [authState.isTokenThere, dispatch]);
+
+    useEffect(() => {
         if(!authState.all_profiles_fetched) {
             dispatch(getAllUsers());
         }
 
-    }, [authState.isTokenThere])
+    }, [authState.all_profiles_fetched, dispatch]);
 
-    if(authState.user) {
+    if(authState.user?.userId) {
         return (
     <UserLayout>
         
         <DashboardLayout>
         
-        <div className={styles.scrollComponent}>
             <div className={styles.wrapper}>
-                <div className={styles.createPostContainer}>
-                    <img className={styles.userProfile} src={`${BASE_URL}/${authState.user.userId.profilePicture}`} alt="userImage" />
-                    <textarea onChange={(e)=>setPostContent(e.target.value)} value={postContent} placeholder="What's in your mind?" className={styles.textContent} cols="30" rows="3"></textarea>
-                    <label htmlFor="fileUpload">
-                        <div className={styles.Fab}>
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                            </svg>
+                <PostComposer user={authState.user.userId} />
+                <section className={styles.postsContainer} aria-label="Feed">
+                    <h1>Your <em>feed</em></h1>
+                    {postState.isError ? (
+                        <p className={styles.notice} role="alert">
+                            Could not load posts.{" "}
+                            <button type="button" onClick={() => dispatch(getAllPosts())}>Try again</button>
+                        </p>
+                    ) : !postState.postFetched ? (
+                        <p role="status" className={styles.notice}>Loading posts...</p>
+                    ) : postState.posts.length === 0 && (
+                        <div className={styles.notice}>
+                            <strong>No posts yet</strong>
+                            <p>Share the first post or <Link href="/discover">discover people</Link> to connect with.</p>
                         </div>
-                    </label>
-                    <input onChange={(e) => setFileContent(e.target.files[0])} type="file" hidden id="fileUpload" />
-                    {postContent.length>0 &&
-                    <div onClick={handleUpload} className={styles.uploadButton}>Post</div>
-                    }
-                </div>
-
-                
-                <div className={styles.postsContainer}>
+                    )}
                     {postState.posts.map((post) => {
+                        if (!post.userId) return null;
+                        const deleteStatus = postState.deleteStatus[post._id];
                         return (
                             <div key={post._id} className={styles.singleCard}>
                                 <div className={styles.singleCard_profileContainer}>
-                                    <img src={`${BASE_URL}/${post.userId.profilePicture}`} />
+                                    <Avatar user={post.userId} />
                                     <div>
                                         <div style={{display:"flex", gap:"1.2em", justifyContent:"space-between"}}>
 
                                             <p style={{fontWeight:"bold"}}>{post.userId.name}</p>
                                             
                                             {
-                                                post.userId._id === authState.user.userId._id && // to check if user is the owner of current post
-                                                <div onClick={async () => {
-                                                    await dispatch(deletePost({post_id : post._id}))
-                                                    await dispatch(getAllPosts())
-                                                }}  style={{cursor:"pointer"}} >
-                                                <svg style={{height:"1.4em", color:"red"}} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                                                post.userId._id === authState.user.userId._id &&
+                                                <button
+                                                    type="button"
+                                                    className={styles.deleteButton}
+                                                    aria-label="Delete post"
+                                                    disabled={deleteStatus === "pending"}
+                                                    onClick={() => dispatch(deletePost({ post_id: post._id }))}
+                                                >
+                                                <svg aria-hidden="true" width="21" height="21" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor">
+                                                <path strokeLinecap="round" strokeLinejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
                                                 </svg>
-                                                </div>
+                                                </button>
                                             }
 
                                         </div>
                                         <p style={{color:"grey"}}>@{post.userId.username}</p>
-                                        <p style={{paddingTop:"1.3rem"}}>{post.body}</p>
+                                        {deleteStatus === "failed" && (
+                                            <p role="alert" className={styles.deleteError}>
+                                                Could not delete this post. Please try again.
+                                            </p>
+                                        )}
+                                        <p className={styles.postBody}>{post.body}</p>
 
 
                                         <div className={styles.singleCard_image}>
-                                            { post.media !== "" ? <img src={`${BASE_URL}/${post.media}`} alt="" /> : <></>}
+                                            {post.media && (
+                                                <Image src={`${BASE_URL}/${encodeURIComponent(post.media)}`}
+                                                    width={640} height={480} unoptimized alt="" />
+                                            )}
                                         </div>
 
 
@@ -134,8 +131,8 @@ function dashboard() {
                                                 <div onClick={() => {
                                                     dispatch(getAllComments({post_id : post._id}))
                                                 }} className={styles.singleOption_optionContainer}>
-                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z" />
+                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="size-6">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z" />
                                                     </svg>
                                                 </div>
                                                 <div onClick={() => {
@@ -146,8 +143,8 @@ function dashboard() {
 
                                                     window.open(twitterUrl, "_blank");
                                                 }} className={styles.singleOption_optionContainer}>
-                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186Zm0-12.814a2.25 2.25 0 1 0 3.933-2.185 2.25 2.25 0 0 0-3.933 2.185Z" />
+                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="size-6">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186Zm0-12.814a2.25 2.25 0 1 0 3.933-2.185 2.25 2.25 0 0 0-3.933 2.185Z" />
                                                     </svg>
                                                 </div>
 
@@ -160,10 +157,8 @@ function dashboard() {
                             </div>
                         )
                     })}
-                </div>
+                </section>
             </div>
-
-        </div>
 
         {
             // comment pop up
@@ -246,4 +241,4 @@ function dashboard() {
 
 }
 
-export default dashboard;
+export default Dashboard;

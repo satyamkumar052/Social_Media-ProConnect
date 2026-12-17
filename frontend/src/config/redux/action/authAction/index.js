@@ -16,14 +16,14 @@ export const loginUser = createAsyncThunk(
             if(response.data.token) {
                 localStorage.setItem("token", response.data.token);
             } else {
-                thunkAPI.rejectWithValue({message:"token not provided"});
+                return thunkAPI.rejectWithValue({message: "Sign-in failed. Please try again."});
             }
 
-            thunkAPI.fulfillWithValue(response.data);
+            return response.data;
 
 
         } catch (err) {
-            return thunkAPI.rejectWithValue(err.response.data);
+            return thunkAPI.rejectWithValue(err.response?.data ?? {message: "Could not reach ProConnect. Please try again."});
         }
     }
 );
@@ -35,7 +35,7 @@ export const registerUser = createAsyncThunk(
         
         try {
             
-            const request = await clientServer.post("/register", {
+            await clientServer.post("/register", {
                 username: user.username,
                 password: user.password,
                 email: user.email,
@@ -43,12 +43,22 @@ export const registerUser = createAsyncThunk(
             })
 
         } catch (err) {
-            return thunkAPI.rejectWithValue(err.response.data);
+            return thunkAPI.rejectWithValue(err.response?.data ?? {message: "Could not reach ProConnect. Please try again."});
         }
 
     }
 )
 
+
+export const uploadProfilePhoto = createAsyncThunk(
+    "user/uploadProfilePhoto",
+    async (file) => {
+        const formData = new FormData();
+        formData.append("profile_picture", file);
+        formData.append("token", localStorage.getItem("token"));
+        await clientServer.post("/update_profile_picture", formData);
+    }
+);
 
 export const getAboutUser = createAsyncThunk(
     "user/getAboutUser",

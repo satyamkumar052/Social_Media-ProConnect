@@ -1,5 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { createPost, getAllComments, getAllPosts } from "../../action/postAction";
+import { createPost, deletePost, getAllComments, getAllPosts } from "../../action/postAction";
 
 
 
@@ -8,6 +8,8 @@ const initialState = {
     posts : [],
     isError : false,
     postFetched : false,
+    pendingPost: null,
+    deleteStatus: {},
     isLoading : false,
     LoggedIn : false,
     message : "",
@@ -30,8 +32,23 @@ const postSlice = createSlice({
     extraReducers : (builder) => {
 
         builder
+            .addCase(createPost.pending, (state, action) => {
+                state.pendingPost = action.meta.arg.file ? "photo" : "text";
+            })
+            .addCase(deletePost.pending, (state, action) => {
+                state.deleteStatus[action.meta.arg.post_id] = "pending";
+            })
+            .addCase(deletePost.fulfilled, (state, action) => {
+                const id = action.meta.arg.post_id;
+                delete state.deleteStatus[id];
+                state.posts = state.posts.filter(post => post._id !== id);
+            })
+            .addCase(deletePost.rejected, (state, action) => {
+                state.deleteStatus[action.meta.arg.post_id] = "failed";
+            })
             .addCase(getAllPosts.pending, (state) => {
                 state.isLoading = true;
+                state.isError = false;
                 state.message = "Fetching all the posts...";
             })
             .addCase(getAllPosts.fulfilled, (state, action) => {
@@ -50,6 +67,9 @@ const postSlice = createSlice({
                 state.isError = false;
                 state.postId = action.payload.post_id;
                 state.comments = action.payload.comments;
+            })
+            .addMatcher(createPost.settled, (state) => {
+                state.pendingPost = null;
             })
 
     }

@@ -1,146 +1,216 @@
-.container {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 90svh;
-    background: linear-gradient(135deg, #f5f4f8 0%, #ede9fe 100%);
-    padding: 1.5rem;
+@import "@fontsource-variable/plus-jakarta-sans";
+
+.page {
+  --blue: #0034ce;
+  --gutter: clamp(1.25rem, 2vw, 2.25rem);
+  min-height: 100vh;
+  min-height: 100svh;
+  background: #fdf9f2;
+  color: #171a26;
+  font-family: "Plus Jakarta Sans Variable", Arial, sans-serif;
+  line-height: 1.25;
+  display: flex;
+  flex-direction: column;
 }
 
-.cardContainer {
-    display: flex;
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    width: min(70vw, 900px);
-    min-height: 520px;
-    background: var(--color-surface);
-    box-shadow: var(--shadow-lg);
-    animation: cardEntrance 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+.header {
+  width: min(93.6%, 105rem);
+  margin: 0 auto;
+  border-bottom: 1px solid #c9ced4;
+  min-height: clamp(4rem, 4.9vw, 5.5rem);
+  padding-inline: min(1.8vw, 2rem);
+  display: flex;
+  align-items: center;
 }
 
-@keyframes cardEntrance {
-    from {
-        opacity: 0;
-        transform: translateY(20px) scale(0.97);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
+.main {
+  flex: 1;
+  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6.4%;
+  width: min(87.5%, 98rem);
+  margin-inline: auto;
+  position: relative;
+  left: min(0.8vw, 0.9rem);
+  padding-block: min(2.7vw, 3rem) min(3.6vw, 4rem);
 }
 
-/* ── Left panel ─────────────────────────────────────────── */
-.cardContainer_left {
-    flex: 0.6;
-    padding: 2.5rem 2rem;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
+.panel {
+  padding-top: min(2vw, 2.25rem);
 }
 
-.cardleft_heading {
-    font-weight: 700;
-    font-size: 1.75rem;
-    margin-bottom: 1.6rem;
-    color: var(--color-text);
-    letter-spacing: -0.01em;
+.panel h1 {
+  font-size: min(4.25vw, 4.76rem);
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+  font-weight: 800;
+  margin-bottom: min(2.85vw, 3.2rem);
 }
 
-.inputContainers {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    max-width: 380px;
-    gap: 1.1rem;
+.panel em {
+  font: italic 1.3em/0.95 "Times New Roman", Times, serif;
+  color: var(--blue);
+  letter-spacing: -0.05em;
 }
 
-.inputRow {
-    display: flex;
-    gap: 1rem;
-    width: 100%;
+.collage {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 0.907;
+  object-fit: cover;
+  border-radius: min(1.5vw, 1.7rem);
 }
 
-.inputField {
-    padding: 0.85rem 1.1rem;
-    outline: none;
-    border-radius: var(--radius-sm);
-    border: 1.5px solid var(--color-border);
-    width: 100%;
-    font-size: 0.95rem;
-    color: var(--color-text);
-    background: var(--color-bg);
-    transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+.fields,
+.names,
+.field {
+  display: grid;
+  gap: var(--gutter);
+  border: 0;
+  min-width: 0;
 }
 
-.inputField:focus {
-    border-color: var(--color-primary);
-    background: white;
-    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+.names {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.inputField::placeholder {
-    color: var(--color-text-subtle);
+.field {
+  gap: clamp(0.45rem, 0.7vw, 0.78rem);
+  font-size: clamp(1rem, 1.27vw, 1.43rem);
+  font-weight: 800;
 }
 
-.buttonWithOutline {
-    border-radius: var(--radius-sm);
-    font-size: 1rem;
-    font-weight: 600;
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
-    padding: 0.82rem;
-    color: white;
-    cursor: pointer;
-    user-select: none;
-    border: none;
-    box-shadow: 0 3px 14px rgba(124, 58, 237, 0.3);
-    transition: transform var(--transition), box-shadow var(--transition), opacity var(--transition);
-    letter-spacing: 0.02em;
+.field input {
+  width: 100%;
+  min-width: 0;
+  height: clamp(3rem, 3.45vw, 3.87rem);
+  padding-inline: 0.85em;
+  background: white;
+  color: inherit;
+  border: 1px solid #b1b8c1;
+  border-radius: clamp(0.6rem, 0.75vw, 0.84rem);
+  font-size: 1rem;
 }
 
-.buttonWithOutline:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 20px rgba(124, 58, 237, 0.4);
+.page :focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
 }
 
-.buttonWithOutline:active {
-    transform: translateY(0) scale(0.98);
-    opacity: 0.9;
+.password {
+  position: relative;
 }
 
-/* ── Right panel ────────────────────────────────────────── */
-.cardContainer_right {
-    display: flex;
-    flex: 0.4;
-    background: linear-gradient(160deg, var(--color-primary-dark) 0%, var(--color-primary) 50%, var(--color-accent) 100%);
-    justify-content: center;
-    align-items: center;
-    color: white;
-    flex-direction: column;
-    padding: 2rem 1.5rem;
-    gap: 1rem;
-    text-align: center;
+.password input {
+  padding-right: 3.6rem;
 }
 
-.cardContainer_right > * {
-    opacity: 0.92;
+.page button {
+  border: 0;
+  font-size: inherit;
+  font-weight: 800;
 }
 
-/* ── Mobile ─────────────────────────────────────────────── */
-@media screen and (max-width: 700px) {
-    .cardContainer {
-        flex-direction: column;
-        width: 95vw;
-        min-height: auto;
-    }
+.eye {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0 0.25rem 0 auto;
+  width: 3rem;
+  color: #72757b;
+  background: transparent;
+  border-radius: 0.5rem;
+}
 
-    .cardContainer_right {
-        padding: 1.5rem;
-        min-height: 140px;
-    }
+.eye:hover {
+  color: var(--blue);
+}
+
+.field small {
+  color: #575a67;
+  font-size: clamp(0.85rem, 0.95vw, 1rem);
+  font-weight: 500;
+  margin-top: -0.2em;
+}
+
+.page .submit {
+  margin-top: 1rem;
+  background: var(--blue);
+  color: white;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65em;
+  border-radius: clamp(0.6rem, 0.75vw, 0.84rem);
+  min-height: clamp(3.25rem, 4vw, 4.5rem);
+  font-size: clamp(1.1rem, 1.45vw, 1.63rem);
+}
+
+.submit:hover {
+  background: #0028aa;
+}
+
+.page button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.switch {
+  font-size: clamp(1rem, 1.36vw, 1.52rem);
+  font-weight: 600;
+  margin-top: var(--gutter);
+}
+
+.switch button {
+  color: var(--blue);
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.error,
+.success {
+  margin-top: 1rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  color: #ac192c;
+}
+
+.success {
+  color: #097147;
+}
+
+@media (max-width: 55rem) {
+  .main {
+    left: 0;
+    grid-template-columns: 1fr;
+    width: min(90%, 36rem);
+    gap: 2rem;
+    padding-block: 2rem;
+    align-content: center;
+  }
+
+  .panel {
+    padding: 0;
+  }
+
+  .panel h1 {
+    font-size: min(9vw, 3.5rem);
+    margin-bottom: 1.5rem;
+  }
+
+  .collage {
+    border-radius: 1rem;
+  }
+}
+
+@media (max-width: 26rem) {
+  .names {
+    grid-template-columns: 1fr;
+  }
 }

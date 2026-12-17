@@ -1,10 +1,11 @@
 import DashboardLayout from '@/layout/DashboardLayout';
 import UserLayout from '@/layout/UserLayout';
+import Image from 'next/image';
 import React, { useEffect, useState } from 'react';
 import styles from "./index.module.css";
 import { BASE_URL, clientServer } from '@/config';
 import { useDispatch, useSelector } from 'react-redux';
-import { getAboutUser } from '@/config/redux/action/authAction';
+import { getAboutUser, uploadProfilePhoto } from '@/config/redux/action/authAction';
 import { getAllPosts } from '@/config/redux/action/postAction';
 
 
@@ -15,18 +16,12 @@ function UserProfile() {
     const authState = useSelector((state) => state.auth);
     const postReducer = useSelector((state) => state.posts);
     
-    const [userProfile, setUserProfile] = useState({
-        userId: {
-            name : "",
-            username : "",
-            profilePicture : ""
-        },
-        bio: "",
-        pastWork: [],
-        education : [],
-    })
-
-    const [userPosts, setUserPosts] = useState([]);
+    const [draft, setUserProfile] = useState(null);
+    const userProfile = draft ?? authState.user;
+    const userPosts = postReducer.posts.filter((post) =>
+        post.userId && post.userId._id === authState.user?.userId?._id
+    );
+    const [photoError, setPhotoError] = useState("");
 
     const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -64,32 +59,18 @@ function UserProfile() {
     }, [dispatch])
 
 
-    useEffect(() => {
-        if(authState.user != undefined) {
-            setUserProfile(authState.user);
-
-            let post = postReducer.posts.filter((post) => {
-                return post.userId.username === authState.user.userId.username;    
-            })
-            setUserPosts(post);
+    const updateProfilePicture = async (event) => {
+        const file = event.target.files[0];
+        event.target.value = "";
+        if (!file || authState.uploadingPhoto) return;
+        setPhotoError("");
+        const token = localStorage.getItem("token");
+        const result = await dispatch(uploadProfilePhoto(file));
+        if (uploadProfilePhoto.rejected.match(result)) {
+            setPhotoError("Could not upload your profile photo. Please try again.");
+        } else if (token && localStorage.getItem("token") === token) {
+            dispatch(getAboutUser({ token }));
         }
-        
-            
-    }, [authState.user, postReducer.posts])
-
-
-    const updateProfilePicture = async (file) => {
-        const formData = new FormData();
-        formData.append("profile_picture", file);
-        formData.append("token", localStorage.getItem("token"));
-
-        const response = await clientServer.post("/update_profile_picture", formData, {
-            headers : {
-                "Content-Type" : "multipart/form-data"
-            },
-        });
-
-        dispatch(getAboutUser({token : localStorage.getItem("token")}));
     }
 
 
@@ -108,7 +89,10 @@ function UserProfile() {
 
         })
 
-        dispatch(getAboutUser({token : localStorage.getItem("token")}));
+        const refreshed = await dispatch(getAboutUser({token : localStorage.getItem("token")}));
+        if (getAboutUser.fulfilled.match(refreshed)) {
+            setUserProfile(current => current === draft ? null : current);
+        }
     }
 
 
@@ -116,7 +100,7 @@ function UserProfile() {
         <UserLayout>
             <DashboardLayout>
 
-                {authState.user && userProfile.userId && 
+                {authState.user?.userId && userProfile?.userId &&
 
                 <div className={styles.container}>
                     <div className={styles.backDropContainer}>
@@ -124,14 +108,15 @@ function UserProfile() {
                             <label htmlFor='profilePictureUpload' className={styles.backDrop_overlay}>
                                 <p>Edit</p>
                             </label>
-                            <input onChange={(e) => {
-                                updateProfilePicture(e.target.files[0])
-                            }} type="file" id='profilePictureUpload' hidden />
-                            <img src={`${BASE_URL}/${userProfile.userId.profilePicture}`} />
+                            <input onChange={updateProfilePicture} disabled={authState.uploadingPhoto}
+                                type="file" accept="image/*" id="profilePictureUpload" hidden />
+                            <Image src={`${BASE_URL}/${encodeURIComponent(authState.user.userId.profilePicture)}`}
+                                width={152} height={152} unoptimized alt="Profile photo" />
                         </div>
                     </div>
 
                     <div className={styles.profileContainer_details}>
+                        {photoError && <p role="alert">{photoError}</p>}
 
                         <div style={{ display:"flex", gap:"0.7rem" }}>
 
@@ -167,7 +152,8 @@ function UserProfile() {
                                                 <div className={styles.card}>
                                                     <div className={styles.card_profileContainer}>
 
-                                                        {post.media !== "" ? <img src={`${BASE_URL}/${post.media}`} /> 
+                                                        {post.media ? <Image src={`${BASE_URL}/${encodeURIComponent(post.media)}`}
+                                                            width={52} height={52} unoptimized alt="" />
                                                          :
                                                          <div style={{width:"3.4rem", height:"3.4rem"}}></div>
                                                         }
@@ -208,7 +194,7 @@ function UserProfile() {
                     </div>
 
 
-                    {userProfile != authState.user &&
+                    {draft &&
                         <div onClick={() => updateProfileData()} className={styles.updateProfileBtn}>
                             Update Profile
                         </div>

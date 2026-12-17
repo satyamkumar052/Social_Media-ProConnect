@@ -1,5 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { getAboutUser, getAllUsers, getConnectionRequest, getMyConnectionsRequests, getPendingConnectionRequests, loginUser, registerUser } from "../../action/authAction";
+import { getAboutUser, getAllUsers, getConnectionRequest, getMyConnectionsRequests, getPendingConnectionRequests, loginUser, registerUser, uploadProfilePhoto } from "../../action/authAction";
 
 
 
@@ -12,6 +12,7 @@ const initialState = {
     message : "",
     isTokenThere : false,
     profileFetched : false,
+    uploadingPhoto: false,
     connections : [],
     connectionRequest : [],
     pendingConnectionRequests : [],
@@ -42,6 +43,9 @@ const authSlice = createSlice({
     extraReducers : (builder) => {
 
         builder
+            .addCase(uploadProfilePhoto.pending, (state) => {
+                state.uploadingPhoto = true;
+            })
             .addCase(loginUser.pending, (state) => {
                 state.isLoading = true
                 state.message = "Knocking the door..."
@@ -103,6 +107,9 @@ const authSlice = createSlice({
             })
             .addCase(getPendingConnectionRequests.rejected, (state, action) => {
                 state.message = action.payload;
+            })
+            .addMatcher(uploadProfilePhoto.settled, (state) => {
+                state.uploadingPhoto = false;
             })
                         
             

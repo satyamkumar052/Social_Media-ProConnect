@@ -1,0 +1,21 @@
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  color: #171a26;
+  font-size: clamp(1.4rem, 1.92vw, 2.15rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.brand svg {
+  width: 1.65em;
+  flex: none;
+}
+
+@media (max-width: 48rem) {
+  .brand {
+    font-size: clamp(1rem, 5.2vw, 1.4rem);
+  }
+}
+
